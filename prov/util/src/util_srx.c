@@ -1151,22 +1151,26 @@ static int util_cancel_recv(struct util_srx_ctx *srx, struct slist *queue,
 	return -FI_ENOENT;
 }
 
+struct util_cancel_args {
+	struct util_srx_ctx *srx;
+	uint64_t flags;
+	void *context;
+	int ret;
+};
+
 static int util_cancel_src(struct ofi_dyn_arr *arr, void *list, void *context)
 {
-	struct util_srx_ctx *srx;
-	struct slist *queue = list;
-	uint64_t flags;
+	struct util_cancel_args *args = context;
 
-	srx = container_of(arr, struct util_srx_ctx, src_trecv_queues);
+	args->ret =
+		util_cancel_recv(args->srx, list, args->flags, args->context);
 
-	flags = arr == &srx->src_trecv_queues ?
-		FI_TAGGED | FI_RECV : FI_MSG | FI_RECV;
-
-	return (int) (util_cancel_recv(srx, queue, flags, context) == FI_SUCCESS);
+	return args->ret != -FI_ENOENT;
 }
 
 static ssize_t util_srx_cancel(fid_t ep_fid, void *context)
 {
+	struct util_cancel_args args;
 	struct util_srx_ctx *srx;
 	ssize_t ret;
 
@@ -1182,11 +1186,21 @@ static ssize_t util_srx_cancel(fid_t ep_fid, void *context)
 	if (ret != -FI_ENOENT)
 		goto out;
 
-	if (ofi_array_iter(&srx->src_trecv_queues, context, util_cancel_src) ||
-	    ofi_array_iter(&srx->src_recv_queues, context, util_cancel_src)) {
-		/* nothing to do, always return success */
+	args.srx = srx;
+	args.context = context;
+	args.flags = FI_TAGGED | FI_RECV;
+	if (ofi_array_iter(&srx->src_trecv_queues, &args, util_cancel_src)) {
+		ret = args.ret;
+		goto out;
 	}
 
+	args.flags = FI_MSG | FI_RECV;
+	if (ofi_array_iter(&srx->src_recv_queues, &args, util_cancel_src)) {
+		ret = args.ret;
+		goto out;
+	}
+
+	/* The receive was not found, but always return success */
 	ret = FI_SUCCESS;
 
 out:
