@@ -294,6 +294,10 @@ testing scope is limited.
 *fi_dom_test*
 : Tests domain creation and destruction.
 
+*fi_cancel_test*
+: Tests canceling posted receives, tagged and untagged, from any source and from
+  one source.
+
 *fi_eq_test*
 : Tests event queue creation, destruction, and capabilities.
 

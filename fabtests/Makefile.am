@@ -61,6 +61,7 @@ bin_PROGRAMS = \
 	benchmarks/fi_rdm_tagged_bw \
 	benchmarks/fi_rma_tx_completion \
 	unit/fi_eq_test \
+	unit/fi_cancel_test \
 	unit/fi_cq_test \
 	unit/fi_mr_test \
 	unit/fi_mr_cache_evict \
@@ -169,6 +170,7 @@ nobase_dist_config_DATA = \
 	pytest/default/test_cq.py \
 	pytest/default/test_dgram.py \
 	pytest/default/test_dom.py \
+	pytest/default/test_cancel.py \
 	pytest/default/test_eq.py \
 	pytest/default/test_getinfo.py \
 	pytest/default/test_mr.py \
@@ -491,6 +493,11 @@ benchmarks_fi_rma_tx_completion_SOURCES = \
 	$(benchmarks_srcs)
 benchmarks_fi_rma_tx_completion_LDADD = libfabtests.la
 
+
+unit_fi_cancel_test_SOURCES = \
+	unit/cancel_test.c \
+	$(unit_srcs)
+unit_fi_cancel_test_LDADD = libfabtests.la
 
 unit_fi_eq_test_SOURCES = \
 	unit/eq_test.c \

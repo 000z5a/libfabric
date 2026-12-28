@@ -249,6 +249,7 @@ unit_tests=(
 	"fi_av_capacity_test -n 256"
 	"fi_dom_test -n 2"
 	"fi_eq_test"
+	"fi_cancel_test"
 	"fi_cq_test"
 	"fi_mr_test"
 	"fi_cntr_test"
